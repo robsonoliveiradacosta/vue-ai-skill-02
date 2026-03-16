@@ -3,8 +3,9 @@ import { computed } from 'vue'
 
 import { useMovieSearch } from '../../composables/useMovieSearch'
 import MovieCard from './MovieCard.vue'
+import MovieDetailPanel from './MovieDetailPanel.vue'
 
-const { query, submittedQuery, movies, isLoading, errorMessage, lastUpdated, heroMovie, topRankedMovie, withPosterCount, submitSearch } =
+const { query, submittedQuery, movies, isLoading, errorMessage, lastUpdated, heroMovie, topRankedMovie, withPosterCount, submitSearch, selectedMovieId, movieDetail, isDetailLoading, detailErrorMessage, fetchMovieDetail } =
   useMovieSearch()
 
 const formattedUpdateTime = computed(() => {
@@ -90,8 +91,20 @@ const formattedUpdateTime = computed(() => {
 
       <p v-if="errorMessage" class="notice">{{ errorMessage }}</p>
 
-      <div class="grid" aria-live="polite">
-        <MovieCard v-for="movie in movies" :key="movie.id" :movie="movie" />
+      <div class="results-layout">
+        <div class="grid" aria-live="polite">
+          <MovieCard
+            v-for="movie in movies"
+            :key="movie.id"
+            :movie="movie"
+            @select="fetchMovieDetail"
+          />
+        </div>
+        <MovieDetailPanel
+          :detail="movieDetail"
+          :is-loading="isDetailLoading"
+          :error-message="detailErrorMessage"
+        />
       </div>
     </div>
   </section>
@@ -312,6 +325,18 @@ const formattedUpdateTime = computed(() => {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 1.2rem;
+}
+
+.results-layout {
+  display: grid;
+  gap: 1.2rem;
+}
+
+@media (min-width: 1080px) {
+  .results-layout {
+    grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.7fr);
+    align-items: start;
+  }
 }
 
 @media (min-width: 920px) {

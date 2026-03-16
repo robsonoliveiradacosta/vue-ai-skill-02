@@ -7,6 +7,10 @@ const props = defineProps<{
   movie: MovieSearchResult
 }>()
 
+const emit = defineEmits<{
+  select: [id: string]
+}>()
+
 const releaseYear = computed(() => props.movie.year ?? 'TBA')
 const posterUrl = computed(() => props.movie.imagePoster ?? '')
 </script>
@@ -36,6 +40,9 @@ const posterUrl = computed(() => props.movie.imagePoster ?? '')
         {{ movie.actors || 'Cast information not available for this result.' }}
       </p>
       <div class="movie-card__actions">
+        <button class="movie-card__link" type="button" @click="emit('select', movie.id)">
+          Details
+        </button>
         <a class="movie-card__link" :href="movie.imdbUrl" target="_blank" rel="noreferrer">
           IMDb
         </a>
@@ -132,12 +139,15 @@ const posterUrl = computed(() => props.movie.imagePoster ?? '')
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  border: 0;
   border-radius: 999px;
   padding: 0.6rem 0.9rem;
   background: #ffd479;
   color: #111827;
   font-weight: 700;
   text-decoration: none;
+  font: inherit;
+  cursor: pointer;
 }
 
 .movie-card__link--secondary {
