@@ -1,0 +1,39 @@
+@import 'tailwindcss';
+@import '@nuxt/ui';
+
+:root {
+  color-scheme: dark;
+  font-family: 'Space Grotesk', 'Avenir Next', 'Segoe UI', sans-serif;
+  background:
+    radial-gradient(circle at top, rgba(44, 94, 255, 0.18), transparent 34%),
+    radial-gradient(circle at bottom left, rgba(0, 191, 166, 0.12), transparent 28%),
+    #09090b;
+  color: #f4f4f5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  background:
+    radial-gradient(circle at top, rgba(44, 94, 255, 0.18), transparent 34%),
+    radial-gradient(circle at bottom left, rgba(0, 191, 166, 0.12), transparent 28%),
+    #09090b;
+  color: #f4f4f5;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+#app {
+  min-height: 100vh;
+}
