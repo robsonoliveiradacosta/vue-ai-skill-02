@@ -1,6 +1,7 @@
-import { computed, ref, shallowRef } from 'vue'
+import { computed, ref, shallowRef, watch, type Ref } from 'vue'
 
 import type {
+  AppLocale,
   CurrentWeather,
   ForecastDay,
   ForecastResponse,
@@ -8,12 +9,8 @@ import type {
   GeocodingResponse,
   LocationOption,
 } from '../types/weather'
-import {
-  formatShortDate,
-  formatUpdatedTime,
-  getWeatherLabel,
-  toDisplayLocationName,
-} from '../utils/weather'
+import { formatShortDate, formatUpdatedTime, getWeatherLabel, toDisplayLocationName } from '../utils/weather'
+import { getLocaleMessages } from '../utils/locale'
 
 const GEOCODING_ENDPOINT = 'https://geocoding-api.open-meteo.com/v1/search'
 const FORECAST_ENDPOINT = 'https://api.open-meteo.com/v1/forecast'
@@ -22,6 +19,7 @@ const STORAGE_KEY = 'weather-app:selected-location'
 interface UseWeatherAppOptions {
   fetcher?: typeof fetch
   storage?: Storage | null
+  locale?: Ref<AppLocale>
 }
 
 function createLocationId(location: {
@@ -52,7 +50,7 @@ function normalizeLocation(result: GeocodingResult): LocationOption {
   }
 }
 
-function normalizeForecast(data: ForecastResponse): {
+function normalizeForecast(data: ForecastResponse, locale: AppLocale): {
   currentWeather: CurrentWeather
   forecast: ForecastDay[]
 } {
@@ -62,8 +60,8 @@ function normalizeForecast(data: ForecastResponse): {
     humidity: data.current.relative_humidity_2m,
     windSpeed: data.current.wind_speed_10m,
     weatherCode: data.current.weather_code,
-    condition: getWeatherLabel(data.current.weather_code),
-    updatedLabel: formatUpdatedTime(data.current.time),
+    condition: getWeatherLabel(data.current.weather_code, locale),
+    updatedLabel: formatUpdatedTime(data.current.time, locale),
   }
 
   const forecast = data.daily.time.map((date, index) => {
@@ -71,10 +69,10 @@ function normalizeForecast(data: ForecastResponse): {
 
     return {
       date,
-      dateLabel: formatShortDate(date),
-      label: index === 0 ? 'Today' : formatShortDate(date, { weekday: 'short' }),
+      dateLabel: formatShortDate(date, locale),
+      label: index === 0 ? getLocaleMessages(locale).today : formatShortDate(date, locale, { weekday: 'short' }),
       weatherCode,
-      condition: getWeatherLabel(weatherCode),
+      condition: getWeatherLabel(weatherCode, locale),
       temperatureMax: data.daily.temperature_2m_max[index] ?? 0,
       temperatureMin: data.daily.temperature_2m_min[index] ?? 0,
     }
@@ -121,6 +119,7 @@ function persistLocation(storage: Storage | null, location: LocationOption | nul
 export function useWeatherApp(options: UseWeatherAppOptions = {}) {
   const fetcher = options.fetcher ?? fetch
   const storage = options.storage ?? globalThis.localStorage ?? null
+  const locale = options.locale ?? shallowRef<AppLocale>('en-US')
 
   const query = shallowRef('')
   const searchResults = ref<LocationOption[]>([])
@@ -141,12 +140,13 @@ export function useWeatherApp(options: UseWeatherAppOptions = {}) {
 
   async function searchLocations() {
     const normalizedQuery = query.value.trim()
+    const copy = getLocaleMessages(locale.value)
 
     searchError.value = null
 
     if (normalizedQuery.length < 2) {
       searchResults.value = []
-      searchError.value = 'Enter at least two characters to search for a location.'
+      searchError.value = copy.searchMinError
       return
     }
 
@@ -160,7 +160,7 @@ export function useWeatherApp(options: UseWeatherAppOptions = {}) {
 
     try {
       const response = await fetcher(
-        `${GEOCODING_ENDPOINT}?name=${encodeURIComponent(normalizedQuery)}&count=6&language=en&format=json`,
+        `${GEOCODING_ENDPOINT}?name=${encodeURIComponent(normalizedQuery)}&count=6&language=${locale.value === 'pt-BR' ? 'pt' : 'en'}&format=json`,
       )
 
       if (!response.ok) {
@@ -177,7 +177,7 @@ export function useWeatherApp(options: UseWeatherAppOptions = {}) {
       lastSearchQuery = normalizedQuery
 
       if (searchResults.value.length === 0) {
-        searchError.value = 'No matching locations were found. Try a broader place name.'
+        searchError.value = copy.searchNoResultsError
       }
     } catch {
       if (requestId !== activeSearchRequest) {
@@ -185,7 +185,7 @@ export function useWeatherApp(options: UseWeatherAppOptions = {}) {
       }
 
       searchResults.value = []
-      searchError.value = 'Location search failed. Check the name and try again.'
+      searchError.value = copy.searchRequestError
     } finally {
       if (requestId === activeSearchRequest) {
         isSearching.value = false
@@ -208,6 +208,8 @@ export function useWeatherApp(options: UseWeatherAppOptions = {}) {
         latitude: String(location.latitude),
         longitude: String(location.longitude),
         timezone: 'auto',
+        temperature_unit: locale.value === 'en-US' ? 'fahrenheit' : 'celsius',
+        wind_speed_unit: locale.value === 'en-US' ? 'mph' : 'kmh',
         current: [
           'temperature_2m',
           'apparent_temperature',
@@ -231,7 +233,7 @@ export function useWeatherApp(options: UseWeatherAppOptions = {}) {
         return
       }
 
-      const normalizedWeather = normalizeForecast(data)
+      const normalizedWeather = normalizeForecast(data, locale.value)
       currentWeather.value = normalizedWeather.currentWeather
       forecast.value = normalizedWeather.forecast
       lastLoadedLocationId = location.id
@@ -242,7 +244,7 @@ export function useWeatherApp(options: UseWeatherAppOptions = {}) {
 
       currentWeather.value = null
       forecast.value = []
-      weatherError.value = 'Weather data could not be loaded for this location.'
+      weatherError.value = getLocaleMessages(locale.value).weatherRequestError
     } finally {
       if (requestId === activeWeatherRequest) {
         isLoadingWeather.value = false
@@ -272,6 +274,15 @@ export function useWeatherApp(options: UseWeatherAppOptions = {}) {
     query.value = selectedLocation.value.name
     void fetchWeatherForLocation(selectedLocation.value, true)
   }
+
+  watch(locale, () => {
+    searchError.value = null
+    weatherError.value = null
+
+    if (selectedLocation.value) {
+      void fetchWeatherForLocation(selectedLocation.value, true)
+    }
+  })
 
   return {
     query,

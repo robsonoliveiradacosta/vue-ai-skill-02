@@ -1,8 +1,15 @@
 <script setup lang="ts">
-import type { CurrentWeather, LocationOption } from '../../types/weather'
+import type { AppLocale, CurrentWeather, LocationOption } from '../../types/weather'
 import { formatTemperature, formatWindSpeed } from '../../utils/weather'
 
 defineProps<{
+  locale: AppLocale
+  currentConditionsLabel: string
+  updatedAtLabel: string
+  feelsLikeLabel: string
+  humidityLabel: string
+  windLabel: string
+  conditionCodeLabel: string
   location: LocationOption
   weather: CurrentWeather
 }>()
@@ -12,32 +19,34 @@ defineProps<{
   <article class="current-card" data-testid="current-weather-card">
     <div class="current-card-header">
       <div>
-        <p class="kicker">Current conditions</p>
+        <p class="kicker">{{ currentConditionsLabel }}</p>
         <h2 class="location-name">{{ location.name }}</h2>
         <p class="location-meta">{{ location.regionLabel }}</p>
       </div>
-      <p class="updated-at">Updated {{ weather.updatedLabel }}</p>
+      <p class="updated-at">{{ updatedAtLabel }} {{ weather.updatedLabel }}</p>
     </div>
 
     <div class="hero-reading">
-      <p class="temperature">{{ formatTemperature(weather.temperature) }}</p>
+      <p class="temperature">{{ formatTemperature(weather.temperature, locale) }}</p>
       <div class="summary">
         <p class="condition">{{ weather.condition }}</p>
-        <p class="feels-like">Feels like {{ formatTemperature(weather.apparentTemperature) }}</p>
+        <p class="feels-like">
+          {{ feelsLikeLabel }} {{ formatTemperature(weather.apparentTemperature, locale) }}
+        </p>
       </div>
     </div>
 
     <dl class="metrics">
       <div class="metric">
-        <dt class="metric-label">Humidity</dt>
+        <dt class="metric-label">{{ humidityLabel }}</dt>
         <dd class="metric-value">{{ weather.humidity }}%</dd>
       </div>
       <div class="metric">
-        <dt class="metric-label">Wind</dt>
-        <dd class="metric-value">{{ formatWindSpeed(weather.windSpeed) }}</dd>
+        <dt class="metric-label">{{ windLabel }}</dt>
+        <dd class="metric-value">{{ formatWindSpeed(weather.windSpeed, locale) }}</dd>
       </div>
       <div class="metric">
-        <dt class="metric-label">Condition code</dt>
+        <dt class="metric-label">{{ conditionCodeLabel }}</dt>
         <dd class="metric-value">{{ weather.weatherCode }}</dd>
       </div>
     </dl>

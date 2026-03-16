@@ -1,12 +1,23 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, shallowRef, watch } from 'vue'
 
 import WeatherCurrentCard from './components/weather/WeatherCurrentCard.vue'
 import WeatherForecastList from './components/weather/WeatherForecastList.vue'
 import WeatherSearchPanel from './components/weather/WeatherSearchPanel.vue'
 import { useWeatherApp } from './composables/useWeatherApp'
+import type { AppLocale } from './types/weather'
+import { getLocaleMessages } from './utils/locale'
 
-const weather = useWeatherApp()
+const LOCALE_STORAGE_KEY = 'weather-app:locale'
+
+function readStoredLocale(): AppLocale {
+  const storedLocale = globalThis.localStorage?.getItem(LOCALE_STORAGE_KEY)
+  return storedLocale === 'pt-BR' ? 'pt-BR' : 'en-US'
+}
+
+const locale = shallowRef<AppLocale>(readStoredLocale())
+const messages = computed(() => getLocaleMessages(locale.value))
+const weather = useWeatherApp({ locale })
 
 const queryModel = computed({
   get: () => weather.query.value,
@@ -15,12 +26,28 @@ const queryModel = computed({
   },
 })
 
+function setLocale(value: AppLocale) {
+  locale.value = value
+}
+
+watch(
+  locale,
+  (value) => {
+    globalThis.localStorage?.setItem(LOCALE_STORAGE_KEY, value)
+    document.documentElement.lang = value
+  },
+  { immediate: true },
+)
+
 const headline = computed(() => {
   if (weather.selectedLocation.value && weather.currentWeather.value) {
-    return `${weather.selectedLocation.value.name} is ${weather.currentWeather.value.condition.toLowerCase()} right now.`
+    return messages.value.headlineWithWeather(
+      weather.selectedLocation.value.name,
+      weather.currentWeather.value.condition,
+    )
   }
 
-  return 'Search any city and get the current outlook plus a concise five-day forecast.'
+  return messages.value.searchEmptyState
 })
 
 const forecastReady = computed(() => weather.forecast.value.length > 0)
@@ -29,8 +56,8 @@ const forecastReady = computed(() => weather.forecast.value.length > 0)
 <template>
   <div class="app-shell">
     <header class="hero">
-      <p class="eyebrow">Open-Meteo live outlook</p>
-      <h1 class="title">Weather, stripped to what matters.</h1>
+      <p class="eyebrow">{{ messages.appEyebrow }}</p>
+      <h1 class="title">{{ messages.appTitle }}</h1>
       <p class="subtitle">{{ headline }}</p>
     </header>
 
@@ -38,12 +65,26 @@ const forecastReady = computed(() => weather.forecast.value.length > 0)
       <div class="dashboard-grid">
         <WeatherSearchPanel
           v-model="queryModel"
+          :locale="locale"
+          :locale-label="messages.localeLabel"
+          :locale-us-label="messages.localeUs"
+          :locale-pt-br-label="messages.localePtBr"
+          :title-kicker="messages.searchKicker"
+          :title="messages.searchTitle"
+          :description="messages.searchBody"
+          :search-label="messages.searchLabel"
+          :placeholder="messages.searchPlaceholder"
+          :search-button-label="messages.searchButton"
+          :searching-button-label="messages.searchingButton"
+          :search-hint="messages.searchHint"
+          :search-results-label="messages.searchResultsLabel"
           :results="weather.searchResults.value"
           :is-searching="weather.isSearching.value"
           :search-error="weather.searchError.value"
           :selected-location-id="weather.selectedLocation.value?.id ?? null"
           @submit="weather.searchLocations"
           @select-location="weather.selectLocation"
+          @update-locale="setLocale"
         />
 
         <section class="stage" aria-live="polite">
@@ -59,8 +100,8 @@ const forecastReady = computed(() => weather.forecast.value.length > 0)
             class="status-card"
             data-testid="weather-loading"
           >
-            <p class="status-kicker">Refreshing forecast</p>
-            <h2 class="status-title">Pulling the latest conditions for your selected location.</h2>
+            <p class="status-kicker">{{ messages.loadingKicker }}</p>
+            <h2 class="status-title">{{ messages.loadingTitle }}</h2>
           </div>
 
           <div
@@ -68,33 +109,44 @@ const forecastReady = computed(() => weather.forecast.value.length > 0)
             class="status-card status-card-error"
             data-testid="weather-error"
           >
-            <p class="status-kicker">Weather unavailable</p>
+            <p class="status-kicker">{{ messages.errorKicker }}</p>
             <h2 class="status-title">{{ weather.weatherError.value }}</h2>
             <button class="retry-button" type="button" @click="weather.retryWeather">
-              Try again
+              {{ messages.retry }}
             </button>
           </div>
 
           <WeatherCurrentCard
             v-else-if="weather.selectedLocation.value && weather.currentWeather.value"
+            :locale="locale"
+            :current-conditions-label="messages.currentConditions"
+            :updated-at-label="messages.updatedAt"
+            :feels-like-label="messages.feelsLike"
+            :humidity-label="messages.humidity"
+            :wind-label="messages.wind"
+            :condition-code-label="messages.conditionCode"
             :location="weather.selectedLocation.value"
             :weather="weather.currentWeather.value"
           />
 
           <div v-else class="status-card" data-testid="weather-empty">
-            <p class="status-kicker">No location selected</p>
-            <h2 class="status-title">Search for a place to load current conditions and forecast.</h2>
+            <p class="status-kicker">{{ messages.emptyKicker }}</p>
+            <h2 class="status-title">{{ messages.emptyTitle }}</h2>
           </div>
         </section>
       </div>
 
       <section class="forecast-section">
-        <WeatherForecastList v-if="forecastReady" :forecast="weather.forecast.value" />
+        <WeatherForecastList
+          v-if="forecastReady"
+          :locale="locale"
+          :kicker-label="messages.forecastKicker"
+          :title-label="messages.forecastTitle"
+          :forecast="weather.forecast.value"
+        />
         <div v-else class="forecast-placeholder">
-          <p class="forecast-placeholder-title">Five-day outlook</p>
-          <p class="forecast-placeholder-copy">
-            Pick a location to reveal a compact day-by-day forecast.
-          </p>
+          <p class="forecast-placeholder-title">{{ messages.forecastPlaceholderTitle }}</p>
+          <p class="forecast-placeholder-copy">{{ messages.forecastPlaceholderCopy }}</p>
         </div>
       </section>
     </main>

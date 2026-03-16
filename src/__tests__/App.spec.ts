@@ -74,6 +74,15 @@ describe('App', () => {
     expect(wrapper.get('[data-testid="weather-empty"]').text()).toContain('Search for a place')
   })
 
+  it('switches the app copy to pt-BR', async () => {
+    const wrapper = mount(App)
+
+    await wrapper.get('[data-testid="locale-toggle-pt-br"]').trigger('click')
+
+    expect(wrapper.text()).toContain('Encontre uma cidade ou região')
+    expect(wrapper.text()).toContain('Previsão de cinco dias')
+  })
+
   it('searches, lets the user choose a result, and renders weather data', async () => {
     const fetchMock = vi
       .spyOn(globalThis, 'fetch')
@@ -104,6 +113,7 @@ describe('App', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
     expect(wrapper.get('[data-testid="current-weather-card"]').text()).toContain('Cuiaba')
     expect(wrapper.get('[data-testid="current-weather-card"]').text()).toContain('Overcast')
+    expect(wrapper.get('[data-testid="current-weather-card"]').text()).toContain('31°F')
     expect(wrapper.get('[data-testid="forecast-list"]').text()).toContain('Today')
   })
 

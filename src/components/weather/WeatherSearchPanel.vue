@@ -1,9 +1,22 @@
 <script setup lang="ts">
-import type { LocationOption } from '../../types/weather'
+import type { AppLocale, LocationOption } from '../../types/weather'
 
 const model = defineModel<string>({ default: '' })
 
 defineProps<{
+  locale: AppLocale
+  localeLabel: string
+  localeUsLabel: string
+  localePtBrLabel: string
+  titleKicker: string
+  title: string
+  description: string
+  searchLabel: string
+  placeholder: string
+  searchButtonLabel: string
+  searchingButtonLabel: string
+  searchHint: string
+  searchResultsLabel: string
   results: LocationOption[]
   isSearching: boolean
   searchError: string | null
@@ -13,21 +26,44 @@ defineProps<{
 const emit = defineEmits<{
   submit: []
   selectLocation: [location: LocationOption]
+  updateLocale: [locale: AppLocale]
 }>()
 </script>
 
 <template>
   <section class="search-panel">
+    <div class="locale-row">
+      <p class="locale-label">{{ localeLabel }}</p>
+      <div class="locale-toggle" role="group" :aria-label="localeLabel">
+        <button
+          class="locale-button"
+          :class="{ 'locale-button-active': locale === 'en-US' }"
+          type="button"
+          data-testid="locale-toggle-us"
+          @click="emit('updateLocale', 'en-US')"
+        >
+          {{ localeUsLabel }}
+        </button>
+        <button
+          class="locale-button"
+          :class="{ 'locale-button-active': locale === 'pt-BR' }"
+          type="button"
+          data-testid="locale-toggle-pt-br"
+          @click="emit('updateLocale', 'pt-BR')"
+        >
+          {{ localePtBrLabel }}
+        </button>
+      </div>
+    </div>
+
     <div class="search-copy">
-      <p class="kicker">Location search</p>
-      <h2 class="heading">Find a city or region</h2>
-      <p class="body-copy">
-        Search by place name, then choose the best match to load live conditions.
-      </p>
+      <p class="kicker">{{ titleKicker }}</p>
+      <h2 class="heading">{{ title }}</h2>
+      <p class="body-copy">{{ description }}</p>
     </div>
 
     <form class="search-form" data-testid="location-search-form" @submit.prevent="emit('submit')">
-      <label class="label" for="location-search">Search for a place</label>
+      <label class="label" for="location-search">{{ searchLabel }}</label>
       <div class="input-row">
         <input
           id="location-search"
@@ -35,7 +71,7 @@ const emit = defineEmits<{
           class="input"
           type="search"
           autocomplete="off"
-          placeholder="Cuiaba, Sao Paulo, New York..."
+          :placeholder="placeholder"
           data-testid="location-search-input"
         />
         <button
@@ -44,14 +80,14 @@ const emit = defineEmits<{
           :disabled="isSearching || model.trim().length < 2"
           data-testid="location-search-submit"
         >
-          {{ isSearching ? 'Searching...' : 'Search' }}
+          {{ isSearching ? searchingButtonLabel : searchButtonLabel }}
         </button>
       </div>
     </form>
 
     <p v-if="searchError" class="error-text">{{ searchError }}</p>
 
-    <div v-if="results.length" class="results" aria-label="Search results">
+    <div v-if="results.length" class="results" :aria-label="searchResultsLabel">
       <button
         v-for="result in results"
         :key="result.id"
@@ -66,9 +102,7 @@ const emit = defineEmits<{
       </button>
     </div>
 
-    <p v-else class="hint">
-      Enter at least two characters, search, then choose the right location from the results list.
-    </p>
+    <p v-else class="hint">{{ searchHint }}</p>
   </section>
 </template>
 
@@ -83,6 +117,46 @@ const emit = defineEmits<{
   box-shadow: var(--shadow-soft);
 }
 
+.locale-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.locale-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.locale-toggle {
+  display: inline-grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 0.35rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.locale-button {
+  padding: 0.55rem 0.85rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.locale-button-active {
+  background: linear-gradient(135deg, #194873, #2f7098);
+  color: #f8fbff;
+}
+
 .search-copy {
   display: grid;
   gap: 0.45rem;
@@ -92,6 +166,7 @@ const emit = defineEmits<{
 .heading,
 .body-copy,
 .label,
+.locale-label,
 .error-text,
 .hint {
   margin: 0;

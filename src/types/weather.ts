@@ -1,3 +1,5 @@
+export type AppLocale = 'en-US' | 'pt-BR'
+
 export interface GeocodingResult {
   name: string
   latitude: number

@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import type { ForecastDay } from '../../types/weather'
+import type { AppLocale, ForecastDay } from '../../types/weather'
 import { formatTemperature } from '../../utils/weather'
 
 defineProps<{
+  locale: AppLocale
+  kickerLabel: string
+  titleLabel: string
   forecast: ForecastDay[]
 }>()
 </script>
@@ -10,8 +13,8 @@ defineProps<{
 <template>
   <section class="forecast-card">
     <div class="forecast-header">
-      <p class="kicker">Forecast</p>
-      <h2 class="heading">Five-day outlook</h2>
+      <p class="kicker">{{ kickerLabel }}</p>
+      <h2 class="heading">{{ titleLabel }}</h2>
     </div>
 
     <div class="forecast-grid" data-testid="forecast-list">
@@ -20,8 +23,8 @@ defineProps<{
         <p class="condition">{{ day.condition }}</p>
         <p class="date-label">{{ day.dateLabel }}</p>
         <div class="range">
-          <span class="high">{{ formatTemperature(day.temperatureMax) }}</span>
-          <span class="low">{{ formatTemperature(day.temperatureMin) }}</span>
+          <span class="high">{{ formatTemperature(day.temperatureMax, locale) }}</span>
+          <span class="low">{{ formatTemperature(day.temperatureMin, locale) }}</span>
         </div>
       </article>
     </div>
