@@ -87,12 +87,14 @@ function handleSubmit() {
   display: grid;
   gap: 1.5rem;
   padding: 1.5rem;
-  border: 1px solid rgba(17, 24, 39, 0.08);
+  border: 1px solid var(--setup-border, rgba(17, 24, 39, 0.08));
   border-radius: 28px;
-  background:
+  background: var(
+    --setup-background,
     linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(248, 250, 252, 0.92)),
-    linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(14, 165, 233, 0.08));
-  box-shadow: 0 22px 50px rgba(15, 23, 42, 0.12);
+    linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(14, 165, 233, 0.08))
+  );
+  box-shadow: var(--setup-shadow, 0 22px 50px rgba(15, 23, 42, 0.12));
 }
 
 .setup-copy,
@@ -107,20 +109,20 @@ function handleSubmit() {
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #0f766e;
+  color: var(--setup-eyebrow, #0f766e);
 }
 
 .setup-title {
   margin: 0;
   font-size: clamp(2rem, 5vw, 3.6rem);
   line-height: 0.95;
-  color: #111827;
+  color: var(--setup-title, #111827);
 }
 
 .setup-description {
   margin: 0;
   max-width: 52ch;
-  color: #475569;
+  color: var(--setup-description, #475569);
   font-size: 1rem;
 }
 
@@ -135,18 +137,18 @@ function handleSubmit() {
 
 .field-label {
   font-size: 0.9rem;
-  color: #334155;
+  color: var(--setup-label, #334155);
   font-weight: 600;
 }
 
 .field-input {
   width: 100%;
   padding: 0.85rem 1rem;
-  border: 1px solid rgba(148, 163, 184, 0.35);
+  border: 1px solid var(--setup-input-border, rgba(148, 163, 184, 0.35));
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--setup-input-background, rgba(255, 255, 255, 0.92));
   font: inherit;
-  color: #0f172a;
+  color: var(--setup-input-text, #0f172a);
 }
 
 .setup-button {
@@ -154,8 +156,8 @@ function handleSubmit() {
   padding: 0.95rem 1.4rem;
   border: none;
   border-radius: 999px;
-  background: linear-gradient(135deg, #0f766e, #0369a1);
-  color: #f8fafc;
+  background: var(--setup-button-background, linear-gradient(135deg, #0f766e, #0369a1));
+  color: var(--setup-button-text, #f8fafc);
   font: inherit;
   font-weight: 700;
   cursor: pointer;

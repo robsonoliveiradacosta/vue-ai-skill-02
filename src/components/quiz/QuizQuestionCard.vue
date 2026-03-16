@@ -78,9 +78,9 @@ function getOptionState(option: string) {
   gap: 1.4rem;
   padding: 1.5rem;
   border-radius: 28px;
-  background: rgba(15, 23, 42, 0.94);
-  color: #e2e8f0;
-  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2);
+  background: var(--question-card-background, rgba(15, 23, 42, 0.94));
+  color: var(--question-card-text, #e2e8f0);
+  box-shadow: var(--question-card-shadow, 0 24px 60px rgba(15, 23, 42, 0.2));
 }
 
 .question-header,
@@ -99,12 +99,12 @@ function getOptionState(option: string) {
   align-items: center;
   padding: 0.45rem 0.8rem;
   border-radius: 999px;
-  background: rgba(30, 41, 59, 0.9);
+  background: var(--question-pill-background, rgba(30, 41, 59, 0.9));
   text-transform: capitalize;
 }
 
 .metric-row {
-  color: #94a3b8;
+  color: var(--question-muted-text, #94a3b8);
   font-size: 0.95rem;
 }
 
@@ -130,7 +130,7 @@ function getOptionState(option: string) {
   padding: 1rem 1.1rem;
   text-align: left;
   cursor: pointer;
-  background: rgba(30, 41, 59, 0.88);
+  background: var(--option-background, rgba(30, 41, 59, 0.88));
   color: inherit;
   transition:
     transform 140ms ease,
@@ -139,7 +139,7 @@ function getOptionState(option: string) {
 
 .option-button:hover:enabled {
   transform: translateY(-2px);
-  background: rgba(51, 65, 85, 0.96);
+  background: var(--option-hover-background, rgba(51, 65, 85, 0.96));
 }
 
 .option-button:disabled {
@@ -160,13 +160,13 @@ function getOptionState(option: string) {
 
 .answer-feedback {
   margin: 0;
-  color: #cbd5e1;
+  color: var(--question-feedback, #cbd5e1);
 }
 
 .next-button {
   padding: 0.9rem 1.2rem;
-  background: linear-gradient(135deg, #f59e0b, #ea580c);
-  color: #fff7ed;
+  background: var(--question-button-background, linear-gradient(135deg, #f59e0b, #ea580c));
+  color: var(--question-button-text, #fff7ed);
   font-weight: 700;
   cursor: pointer;
 }

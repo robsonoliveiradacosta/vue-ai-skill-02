@@ -55,6 +55,12 @@ describe('App', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('General Knowledge')
+    expect(wrapper.text()).toContain('Dark mode')
+
+    await wrapper.get('.theme-button').trigger('click')
+
+    expect(wrapper.attributes('data-theme')).toBe('dark')
+    expect(wrapper.text()).toContain('Light mode')
 
     await wrapper.get('form').trigger('submit')
     await flushPromises()
@@ -74,5 +80,6 @@ describe('App', () => {
     await wrapper.get('.next-button').trigger('click')
 
     expect(wrapper.text()).toContain('Session complete. You scored 1 out of 1.')
+    expect(wrapper.get('.status-button').text()).toContain('Build another quiz')
   })
 })
