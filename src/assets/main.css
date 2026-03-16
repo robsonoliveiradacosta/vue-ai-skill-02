@@ -1,0 +1,59 @@
+:root {
+  --bg-top: #f5efe1;
+  --bg-bottom: #dceaf3;
+  --surface: rgba(255, 252, 246, 0.82);
+  --surface-strong: rgba(255, 255, 255, 0.92);
+  --text: #21405b;
+  --text-strong: #16334a;
+  --muted: #61788e;
+  --accent: #ffc453;
+  --border: rgba(47, 76, 101, 0.12);
+  --border-strong: rgba(47, 76, 101, 0.2);
+  --shadow-soft: 0 22px 60px rgba(19, 42, 66, 0.12);
+  font-family: 'Avenir Next', 'Trebuchet MS', 'Segoe UI', sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at top left, rgba(255, 201, 94, 0.36), transparent 26%),
+    linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--text);
+  background: transparent;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    opacity 180ms ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid rgba(255, 196, 83, 0.55);
+  outline-offset: 2px;
+}
+
+#app {
+  min-height: 100vh;
+}
