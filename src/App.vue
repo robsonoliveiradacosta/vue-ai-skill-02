@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import TrendingMoviesSection from './components/movies/TrendingMoviesSection.vue'
+import MovieSearchSection from './components/movies/MovieSearchSection.vue'
 </script>
 
 <template>
   <main class="app-shell">
-    <TrendingMoviesSection />
+    <MovieSearchSection />
   </main>
 </template>
 

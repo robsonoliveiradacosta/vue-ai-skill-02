@@ -8,18 +8,19 @@ const fetchMock = vi.fn(() =>
     ok: true,
     json: () =>
       Promise.resolve({
-        results: [
+        ok: true,
+        error_code: 200,
+        description: [
           {
-            id: 1,
-            title: 'Test Movie',
-            overview: 'Test overview',
-            poster_path: null,
-            backdrop_path: null,
-            release_date: '2024-01-01',
-            vote_average: 8.1,
-            popularity: 100,
-            original_language: 'en',
-            adult: false,
+            '#IMDB_ID': 'tt0133093',
+            '#TITLE': 'Test Movie',
+            '#YEAR': 1999,
+            '#RANK': 10,
+            '#ACTORS': 'Actor One, Actor Two',
+            '#AKA': 'Test Movie (1999)',
+            '#IMDB_URL': 'https://imdb.com/title/tt0133093',
+            '#IMDB_IV': 'https://imdb.iamidiotareyoutoo.com/title/tt0133093',
+            '#IMG_POSTER': 'https://example.com/poster.jpg',
           },
         ],
       }),
@@ -29,15 +30,16 @@ const fetchMock = vi.fn(() =>
 type MockedFetch = typeof fetch & ReturnType<typeof vi.fn>
 
 describe('App', () => {
-  it('renders the trending movies experience', async () => {
+  it('renders the movie search experience', async () => {
     vi.stubGlobal('fetch', fetchMock)
 
     const wrapper = mount(App)
     await new Promise((resolve) => setTimeout(resolve, 0))
     await wrapper.vm.$nextTick()
 
-    expect(wrapper.text()).toContain('Trending Movies')
-    expect(wrapper.text()).toContain('Explore the titles people are watching right now')
+    expect(wrapper.text()).toContain('Search Movies')
+    expect(wrapper.text()).toContain('Search the IMDb proxy catalog')
+    expect(wrapper.text()).toContain('Test Movie')
 
     vi.unstubAllGlobals()
   })

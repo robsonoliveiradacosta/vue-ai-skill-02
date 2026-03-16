@@ -1,12 +1,11 @@
-export interface Movie {
-  id: number
+export interface MovieSearchResult {
+  id: string
   title: string
-  overview: string
-  posterPath: string | null
-  backdropPath: string | null
-  releaseDate: string
-  rating: number
-  popularity: number
-  language: string
-  adult: boolean
+  year: number | null
+  rank: number | null
+  actors: string
+  imagePoster: string | null
+  imdbUrl: string
+  imdbProxyUrl: string
+  aka: string
 }

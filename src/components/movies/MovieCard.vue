@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { getImageUrl } from '../../composables/useTrendingMovies'
-import type { Movie } from '../../types/movie'
+import type { MovieSearchResult } from '../../types/movie'
 
 const props = defineProps<{
-  movie: Movie
+  movie: MovieSearchResult
 }>()
 
-const releaseYear = computed(() => props.movie.releaseDate.slice(0, 4) || 'TBA')
-const posterUrl = computed(() => getImageUrl(props.movie.posterPath))
+const releaseYear = computed(() => props.movie.year ?? 'TBA')
+const posterUrl = computed(() => props.movie.imagePoster ?? '')
 </script>
 
 <template>
@@ -24,16 +23,26 @@ const posterUrl = computed(() => getImageUrl(props.movie.posterPath))
       <div v-else class="movie-card__poster movie-card__poster--fallback">
         <span>{{ releaseYear }}</span>
       </div>
-      <div class="movie-card__rating">{{ movie.rating.toFixed(1) }}</div>
+      <div v-if="movie.rank !== null" class="movie-card__rating">#{{ movie.rank }}</div>
     </div>
 
-    <div class="movie-card__content">
+      <div class="movie-card__content">
       <div class="movie-card__meta">
         <span>{{ releaseYear }}</span>
-        <span>{{ movie.language }}</span>
+        <span v-if="movie.rank !== null">Rank #{{ movie.rank }}</span>
       </div>
       <h3 class="movie-card__title">{{ movie.title }}</h3>
-      <p class="movie-card__overview">{{ movie.overview }}</p>
+      <p class="movie-card__overview">
+        {{ movie.actors || 'Cast information not available for this result.' }}
+      </p>
+      <div class="movie-card__actions">
+        <a class="movie-card__link" :href="movie.imdbUrl" target="_blank" rel="noreferrer">
+          IMDb
+        </a>
+        <a class="movie-card__link movie-card__link--secondary" :href="movie.imdbProxyUrl" target="_blank" rel="noreferrer">
+          Proxy page
+        </a>
+      </div>
     </div>
   </article>
 </template>
@@ -111,5 +120,28 @@ const posterUrl = computed(() => getImageUrl(props.movie.posterPath))
   margin: 0;
   color: rgba(228, 235, 255, 0.8);
   line-height: 1.6;
+}
+
+.movie-card__actions {
+  display: flex;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+.movie-card__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0.6rem 0.9rem;
+  background: #ffd479;
+  color: #111827;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.movie-card__link--secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: #f8f5ee;
 }
 </style>
