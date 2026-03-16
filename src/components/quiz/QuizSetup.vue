@@ -12,6 +12,8 @@ const emit = defineEmits<{
   start: [settings: QuizSettings]
 }>()
 
+const questionOptions = [5, 7, 10, 15]
+
 const form = reactive<QuizSettings>({
   amount: 5,
   categoryId: props.categories[0]?.id ?? 9,
@@ -62,14 +64,15 @@ function handleSubmit() {
 
       <label class="field">
         <span class="field-label">Questions</span>
-        <input
+        <select
           v-model.number="amount"
           class="field-input"
-          type="number"
-          min="5"
-          max="15"
           :disabled="disabled"
-        />
+        >
+          <option v-for="option in questionOptions" :key="option" :value="option">
+            {{ option }} questions
+          </option>
+        </select>
       </label>
     </div>
 
@@ -166,6 +169,10 @@ function handleSubmit() {
 @media (max-width: 640px) {
   .setup-card {
     padding: 1.2rem;
+  }
+
+  .setup-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>
